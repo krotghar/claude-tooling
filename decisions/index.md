@@ -12,6 +12,9 @@
 - [[project-template]] — `projects/_template/<язык>`, `memory/_template/<язык>`, `link.sh --init`
 - [[orchestrate]] — скилл оркестрации: планировщик `general-purpose` с Write пишет `plan.md` сам
 
+## Скиллы машины
+- [[project-manager]] — менеджер проекта: постановка → требования → роадмап → этапы дочерними сессиями с `/orchestrate` → хэндофф
+
 ## Установка
 - [[installer]] — `INSTALL.md`, `UPDATE.md`, скиллы `onboard-project` и `tooling-review`
 
