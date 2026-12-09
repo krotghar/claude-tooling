@@ -10,7 +10,7 @@
 
 ## Шаблон проекта
 - [[project-template]] — `projects/_template/<язык>`, `memory/_template/<язык>`, `link.sh --init`
-- [[orchestrate]] — скилл оркестрации: планировщик `general-purpose` с Write пишет `plan.md` сам
+- [[orchestrate]] — скилл оркестрации: агент `planner` пишет `plan.md` сам, проверка запуском — `device-checker`, завершение — `finish-task`
 
 ## Скиллы машины
 - [[project-manager]] — менеджер проекта: постановка → требования → роадмап → этапы дочерними сессиями с `/orchestrate` → хэндофф

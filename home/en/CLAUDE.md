@@ -24,7 +24,9 @@ needs no commit and is not versioned in git.
 
 **The history of a specific task goes to the task wiki, not to memory.** What was asked,
 what was done and why, what the pitfalls were and what is left: that is the task document
-(see the section below), updated with the `/save-task-context` command.
+(see the section below). I write the document and intermediate materials **as the work
+goes** into the ticket folder in `<data>`; `/save-task-context` assembles the final
+document from them when invoked.
 
 **Decisions about the harness itself go to the decision log, not to project memory.** Why
 an agent, skill, hook or script exists, why a given model/effort, what was rejected, when it
@@ -51,8 +53,17 @@ and if that finds nothing, over the ticket folders (`grep -ri` over `tasks/*/`).
 - The document says what was done and why as of the date it was written; the code says what
   is there now. If they disagree, the code wins, and I update the document.
 
-The document's schema and format are in `tasks/CLAUDE.md`. The document is created and
-updated by the `/save-task-context` command, which you run at the end of a session.
+The document's schema and format are in `tasks/CLAUDE.md`. I maintain the document and
+intermediate materials myself, **during the session**, not at its end: once the ticket
+number is known, create `tasks/<number>/<number>.md` (or open the existing one) and write
+down the brief; solutions with reasons and pitfalls — as soon as they appear; plans,
+investigations, reviews — as intermediate files in the same ticket folder (`plan.md`,
+`investigation.md`, `review.md`…). Materials that appear before the session ends make it
+into the `<data>` sync between machines and are not lost if the session is cut short.
+`/save-task-context` is not the primary write channel but a finalization pass on demand:
+it assembles the final document from the ticket folder's intermediate materials, the diff
+and whatever session outcomes are still missing, fills in the remaining sections (Result,
+Verification…), and updates `index.md` and `log.md`.
 
 # Project wiki first, then code
 

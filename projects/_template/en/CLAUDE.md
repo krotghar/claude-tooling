@@ -7,7 +7,7 @@ where the team's documentation lives, environment specifics (network, private re
 
 ## Commands
 
-The `verifier`, `regression-checker` and `bug-investigator` agents don't know their own
+The `verifier`, `regression-checker`, `bug-investigator` and `device-checker` agents don't know their own
 commands — they take build, test, lint and app-launch commands from here. If a command is
 missing, the agent reports that rather than making one up.
 
@@ -18,7 +18,11 @@ missing, the agent reports that rather than making one up.
 <a single test by name/filter>
 <lint>
 <launch the app and how to observe the result>
+<controlling the running app and capturing evidence: screenshot, log>
 ```
+
+<fill in: tracker and code hosting — how to read a ticket and an MR/PR (CLI/API, token from env);
+agents don't open them in a browser>
 
 <fill in: where test-runner reports, linter configs, CI, pre-commit/pre-push hooks live;
 what to run only with permission (long, heavy, or side-effecting commands)>
@@ -37,13 +41,16 @@ what to run only with permission (long, heavy, or side-effecting commands)>
   - `check` — user-invoked `/check`: `verifier` and `reviewer` in parallel;
   - `diff-review` — inline review of the current diff, report format in `skills/diff-review/report-format.md`;
   - `commit` — user-invoked `/commit`: commit via `scripts/commit.sh` (one-line title, no list; `Co-Authored-By` not allowed — `COAUTHOR=no`);
+  - `finish-task` — closing a task in one pass: squash, rebase, push, task document, report, MR/PR link;
   - `save-task-context` — task document in the task wiki (Claude may invoke it on its own at the end of a session);
   - `update-wiki` — ingest what was learned into the project wiki (Claude may invoke it on its own at the end of a session);
   - `unit-tests` — test standards; stack-specific libraries are added in the project.
 - Agents:
+  - `planner` — task plan in `plan.md` in the task folder, doesn't edit code;
   - `verifier` — build/tests/lint for what was touched, read-only;
   - `regression-checker` — mutations: break the code → confirm the target test fails → restore;
   - `bug-investigator` — reproduces the bug and finds the root cause before planning, in its own research worktree;
-  - `reviewer` — in-depth review; stack-specific rules are added to the project's `agents/reviewer.md`.
+  - `reviewer` — in-depth review; stack-specific rules are added to the project's `agents/reviewer.md`;
+  - `device-checker` — checks behavior in a real run against a step-by-step scenario, doesn't read code.
 
 No confirmed conventions yet — add them here only by agreement.

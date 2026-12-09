@@ -5,8 +5,10 @@ subagent, and the summary in `/check`. It's edited in one place —
 here.
 
 The report is written **to a markdown file** and sent to the user via
-`SendUserFile` (`display: "render"`). The default path is the session scratchpad,
-file name `review-<ticket or branch>.md`. The chat gets only the verdict in one line and
+`SendUserFile` (`display: "render"`). The default path is the task folder in the task
+wiki (`<DataRoot>/projects/<Project>/tasks/<number>/`) if the task is known: the report
+outlives the session and becomes material for `save-task-context`; otherwise — the
+session scratchpad. File name `review-<ticket or branch>.md`. The chat gets only the verdict in one line and
 the list of finding titles — don't duplicate the whole document there.
 
 ## Severity scale

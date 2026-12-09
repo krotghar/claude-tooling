@@ -164,7 +164,7 @@ no `*-research-bug-*` should remain. If one does — remove it
 (`git worktree remove --force <path>` + `git worktree prune`) and mention it to the user.
 After TRIAGE, while no decision has been made, the agent's worktree stays — that's normal.
 
-## Phase 1. Plan (`general-purpose` subagent, `model: "opus"`)
+## Phase 1. Plan (`planner` agent)
 
 The planner's prompt must contain: the full requirements, the user's requirements from the
 arguments verbatim, the user's answers from phase 0, the list of wiki pages/task document
@@ -172,7 +172,7 @@ read (paths), the absolute path to `<working directory>/plan.md`, for a bug — 
 `investigation.md` and the decisions from phase 0.5,
 and these requirements:
 
-- Check against the source of truth (the design via Figma MCP, real JSON/data model, a
+- Check against the source of truth (the design via Figma MCP, if connected, real JSON/data model, a
   reference implementation in the code), don't plan from memory. State in the plan **what
   exactly was checked** (file, node, class).
 - Scope — exactly the requirements; anything "while we're at it" goes into the "Out of
@@ -180,6 +180,8 @@ and these requirements:
 - For a bug: rely on `investigation.md`, don't repeat the investigation — only verify what
   the fix is built on. Put the failing test from the report into the steps, and
   verification by launching after the fix into "Verification".
+- If a check by launching is needed — "Verification" gets a step-by-step scenario for `device-checker`
+  (an action and an observable expectation for each step) and preconditions with how to confirm them.
 - Write the final plan yourself into `<working directory>/plan.md` with the Write tool
   (path from the prompt) — in the template format below. The "Decisions along the way"
   section starts with the placeholder "Recorded by the orchestrator along the way.", the
@@ -202,7 +204,8 @@ and these requirements:
 ## Verification
 Modules to build/test; whether a regression check is needed and for which fix; which tests
 to add/fix; whether behaviour needs to be checked by launching the app/CLI — items (what
-each observation means) and preconditions (flags/config, auth, test data).
+each observation means) — as a step-by-step scenario: an action and an expectation for each step — and
+preconditions (flags/config, auth, test data) with how to confirm each one.
 ## Open questions
 Question → options → planner's recommendation.
 ## Decisions along the way
@@ -268,10 +271,14 @@ Summarize for the user: the status of the checks, review findings by severity.
 **Don't send findings for implementation without the user's decision**, even obvious ones.
 
 **Behaviour check** — if the plan requires a check by launching the app/CLI (the
-"Verification" section), after a green `verifier`: check it by launching as described in
-the project's CLAUDE.md (assign it to the executor via `SendMessage`: the check items and
-preconditions from the plan, no file changes); if CLAUDE.md has no way to launch it — give
-the items to the user (what each observation means) and wait for their result. The outcome
+"Verification" section), after a green `verifier`: the `device-checker` agent. You prepare the
+preconditions before it (or ask the user) — the agent itself only checks them. In the prompt: the path to
+`plan.md`, the scenario and preconditions from "Verification", which build to check, the directory for
+evidence — `<working directory>/device-check/`. If the `CLAUDE.md` has no way to launch it —
+give the scenario to the user (what each observation means) and wait for their result.
+If the report starts with `STOP` — sort out the cause: preconditions not ready → prepare them and
+restart; step failed or misclick → refine the scenario or take it to the user;
+question → answer it yourself if the answer is in the wiki or the plan, otherwise to the user. The outcome
 per item → "Decisions along the way". Anything unexpected (crashes, bugs outside the list)
 → to the user; don't send it for implementation without their decision.
 
@@ -295,7 +302,7 @@ a repeat review — only if the user asks or the edits are substantial.
 ## Wrap-up
 
 The task is done (everything in the plan is done and verified, or the user said "done" /
-"push") — finish it yourself, without asking step by step: squash from the base in
-"Decisions along the way", rebase, push, `save-task-context` (material — "Decisions along
-the way" and the execution log from `plan.md`), an artifact report, the MR/PR link. If the
-user asks to push unfinished work — a WIP commit and push, without a report and MR/PR.
+"push") — the `finish-task` skill: finishes it in one pass, without asking step by step
+(squash from the base in "Decisions along the way", rebase, push, `save-task-context`, report,
+MR/PR link). If the user asks to push unfinished work — `finish-task` in
+"interim" mode.

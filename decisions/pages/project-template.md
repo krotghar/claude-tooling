@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Где | `projects/_template/`, `memory/_template/`, `link.sh` (`--init`, пропуск `_*`) |
-| Сейчас | Стек-нейтральный набор. Скиллы: `orchestrate`, `check`, `diff-review`, `commit`, `save-task-context`, `update-wiki`, `unit-tests`. Агенты: `verifier`, `regression-checker`, `bug-investigator`, `reviewer`. Скрипты: `wiki_index.sh`, `research_edit_guard.sh`, `commit.sh`. Заготовки: `CLAUDE.md`, `settings.json`, `wiki-CLAUDE.md`, `tasks-CLAUDE.md`. Плюс 12 общих feedback-памятей. Новый проект получает **копию** через `link.sh --init` (на 2026-10-28) |
+| Сейчас | Стек-нейтральный набор. Скиллы: `orchestrate`, `check`, `diff-review`, `commit`, `finish-task`, `save-task-context`, `update-wiki`, `unit-tests`. Агенты: `planner`, `verifier`, `regression-checker`, `bug-investigator`, `reviewer`, `device-checker` (на 2026-12-09). Скрипты: `wiki_index.sh`, `research_edit_guard.sh`, `commit.sh`. Заготовки: `CLAUDE.md`, `settings.json`, `wiki-CLAUDE.md`, `tasks-CLAUDE.md`. Плюс 12 общих feedback-памятей. Новый проект получает **копию** через `link.sh --init` (на 2026-10-28) |
 | Связано | [[tooling-data-layout]], [[knowledge-routing]], [[installer]] |
 
 ## Зачем заведено
@@ -78,6 +78,22 @@
     запрещают сами. WIP-коммиты `orchestrate` остаются без соавтора — их сквошат.
     Отвергнуто: два варианта файлов в шаблоне (больше дублей, расходятся) и угадывать
     личный/рабочий по имени проекта.
+14. **2026-12-09 — перенос из pi-обвязки.** Сравнили шаблоны pi и Claude поагентно и
+    поскилльно; пользователь выбрал, что забрать. **Взято:** `bug-investigator` — запрет
+    записи через Bash вне разрешённых мест (хук видит только Edit/Write) и `$TMPDIR` вместо
+    голого `/tmp`; гейт «свежий баг или с прода не воспроизводить в запуске» в обобщённой
+    форме (цикл — спринт/итерация, конкретику даёт `CLAUDE.md` проекта; в pi он появился
+    26.11, когда правило из памяти не доезжало до субагента); трекер и хостинг кода агенты
+    в браузере не открывают — пользователь: для трекера есть токен и curl, для хостинга —
+    его CLI (в шаблоне — CLI/API из `CLAUDE.md` проекта). `reviewer`/`diff-review` — отчёт в папку задачи (переживает
+    сессию, попадает в `save-task-context`), ревьюер явно не правит код (хвост «если правишь
+    код…» противоречил набору инструментов), `Write` в tools — чтобы писать отчёт. Новые
+    `planner`, `device-checker`, `finish-task` — см. [[orchestrate]] п. 2.
+    **Не взято:** агент `browser` (см. выше — браузер не нужен); подгрузка скиллов
+    фронтматтером `skills:`; аргумент `/check` и «спроси заголовок» в `/commit` (пользователь
+    не выбрал); pi-версии `orchestrate` и `save-task-context` — Claude-версии новее;
+    `device-prepare` — предусловия готовит оркестратор или пользователь. Маркер остановки
+    `device-checker` в шаблоне нейтральный (`СТОП`), не проектный.
 
 ## Пробелы и открытые вопросы
 - 2026-10-28: в шапке `wiki_index.sh` написано, что хук прописан в пользовательском

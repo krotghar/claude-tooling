@@ -1,6 +1,6 @@
 ---
 name: save-task-context
-description: Saves the session context to the task wiki — creates or extends the task document (problem statement, outcome, decisions and why, pitfalls, what's left, verification, timeline), updates index.md and log.md, lints links. Use at the end of a session on a numbered task or when asked to save the task context.
+description: Finalizes the task document in the task wiki — assembles it from the intermediate materials of the task folder (plan, review, investigation, written as the work progressed) and the remaining session outcomes, extends the document, updates index.md and log.md, lints links. Invoked on demand, usually at the end of a session.
 argument-hint: "[optional: task number, if it isn't clear from the conversation and the branch]"
 ---
 
@@ -19,14 +19,17 @@ don't offer to commit it.
    conversation, otherwise from the branch (`git branch --show-current` in the session's
    worktree). If the session covered several tasks — one document per task. Can't find the
    number — ask, don't make it up.
-2. **Read `tasks/CLAUDE.md`** (the format comes from there) and the task document
-   (`<number or kebab-topic>/<same name>.md`) if it already exists — then you
-   extend it rather than rewrite it. Look into
-   `index.md`: are there documents on related tasks worth linking to?
-3. **Gather material from the session** — this is the main source: the problem statement
-   and clarifications, decisions with reasons and rejected options, the user's decisions
-   (on the review, on scope), pitfalls, the session's own mistakes, what's not done and
-   not verified.
+2. **Read the material**: first the intermediate documents of the task folder — plan,
+   review, `investigation.md`, research, handoff — written as the work progressed; they
+   are the main source. Then `tasks/CLAUDE.md` (the format comes from there) and the
+   task document (`<number or kebab-topic>/<same name>.md`) if it already exists — you
+   extend it rather than rewrite it. Look into `index.md`: are there documents on
+   related tasks worth linking to?
+3. **Top up the material from the session** — whatever the files are missing: the
+   problem statement and clarifications, decisions with reasons and rejected options,
+   the user's decisions (on the review, on scope), pitfalls, the session's own mistakes,
+   what's not done and not verified. The base must be what was written down as the work
+   went; the session only fills what didn't make it into the files.
 4. **Check specifics against the source**, not memory: class, function and flag names,
    paths — against the code. Tracking commits, push and PR/MR isn't required: the user
    usually handles git themselves (see the schema, "Git — optional"). A hash at hand can

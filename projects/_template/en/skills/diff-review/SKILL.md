@@ -73,7 +73,7 @@ The format is in `report-format.md` next to this file. **Read it before writing 
 report** and follow it literally: severity scale, verdict, document skeleton, the
 mandatory "✅ Checked and confirmed" section.
 
-The report is written to a markdown file in the session scratchpad and sent via
+The report is written to a markdown file (where — see `report-format.md`) and sent via
 `SendUserFile` with `display: "render"`. In the chat — the verdict in one line and the
 list of finding titles.
 

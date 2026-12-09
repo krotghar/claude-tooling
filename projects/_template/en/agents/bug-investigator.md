@@ -34,6 +34,14 @@ The work runs in two stages with a stop between them: often after the first one 
   You have the stage 1 context — don't re-read the documents and code. Hypotheses,
   experiments, a failing test (items 3–5), the final status and the full report.
 
+**First decide whether a reproduction in a run is needed.** A fresh bug (filed in the current or
+previous release cycle — sprint, iteration) or one seen in production is considered
+reproducible: it isn't reproduced in a real run in either stage 1 or stage 2,
+not even "to check a hypothesis" — triage and root cause go by documents, code and git history.
+A run — only if the root cause can't be established without it or the user explicitly asked,
+and also for an old bug that may already be gone. What counts as a cycle in the project and
+how many versions back a bug is already "old" — the project's `CLAUDE.md` specifies.
+
 **Progress — to the file as you go.** Keep a "Progress" section in the report and append a line
 for each significant step (`HH:MM — what I did → what I saw`: read the code path, built,
 reproduced/didn't, hypothesis confirmed/refuted). The orchestrator answers the
@@ -46,9 +54,10 @@ actual behavior, screenshots/logs, version, environment), the user's requirement
 the report file (`<working directory>/investigation.md`), the wiki pages/task document the
 orchestrator has already read.
 
-- Only a number, no text — look at the task document (item 2). Not found — try
-  opening the ticket in the browser (read-only, don't click or
-  write anything there). Didn't open — return a question, don't invent the problem statement.
+- Only a number, no text — look at the task document (item 2). Not found — read the ticket
+  via the tracker's CLI/API, if the project's `CLAUDE.md` describes it (read-only). Don't open the
+  tracker or code hosting in a browser. No way to do it or it didn't work — return a question, don't
+  invent the problem statement.
 - First restate the claim in your own words: **what** should happen, **what**
   happens, in which scenario, under which conditions (authentication, configuration, toggle,
   input data, environment). This is the list of verifiable statements.
@@ -80,6 +89,9 @@ In the main checkout — **read-only**: Read/Grep/Glob and git commands that don
 
 The strongest evidence is reproduction in a real run: the app, CLI or
 tests, run as described in the project's `CLAUDE.md` (Commands section); next — a test.
+
+The gate from item 0 applies here too: a fresh bug or a bug from production isn't reproduced in a run —
+this section is for the other cases.
 
 - First find out **which build/version** is being run (commit, version). The bug is investigated
   on the current code. In stage 1 a build from the same branch is fine — state its version in the report;
@@ -127,9 +139,11 @@ experiments — in stage 2.
    Remove only your own `*-research-bug-*`. Don't stop or clean daemons and build caches shared by all
    worktrees.
 
-Edits outside the research worktree, the session's temporary directories and the project's
-task wiki are blocked by the hook; if you got
-blocked, you got the path wrong — don't look for a workaround via Bash.
+**Edits (Edit/Write, and also writing via Bash: redirection, `tee`, `cp`, `mv`,
+`sed -i` etc.) — only inside the research worktree, a temporary directory (`$TMPDIR` or
+the session scratchpad, not bare `/tmp`) and the project's task wiki.** Everything else is forbidden, even
+if it seems safe. Edit/Write outside these places is blocked by the hook; writing via Bash the hook doesn't
+see — that's on you. If you got blocked, you got the path wrong — don't look for a workaround via Bash.
 
 ## 6. Status
 
