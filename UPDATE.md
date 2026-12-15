@@ -58,7 +58,7 @@ git -C "$TOOLING" fetch origin
 git -C "$TOOLING" merge-base HEAD origin/main
 ```
 
-No merge base means the clone predates the repository being recreated (2026-10-31) and
+No merge base means the clone predates the repository being recreated and
 `git pull` cannot work. Offer to clone again: move the old clone aside, clone into the same
 path (so existing links keep their target), copy `local.env` over if there was one. Delete the
 old clone only on a yes, after step 6 shows nothing points into it.

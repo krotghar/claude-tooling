@@ -142,7 +142,8 @@ When a research or roadmap must become epics and tasks the user files themselves
   most). Dates in the user's locale format.
 - Write cleanly. When the user rewrites a text their own way and sends it back, check only
   meaning and coherence; don't push your style back.
-- When the user sends the numbers of filed tickets, replace "after task 07" in the docs with
+- When the user sends the numbers of filed tickets, replace temporary cross-references like
+  "after task NN" in the docs with
   links and check that attachments and descriptions match.
 
 ## 5. Launching stages as child sessions

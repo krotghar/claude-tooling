@@ -19,7 +19,7 @@ It doesn't write code itself and doesn't run builds/tests itself — except on t
 
 The full pipeline (bug investigation, planner, plan approval, review) costs more than the
 change itself on small things: "just do it directly" runs took 20–31 minutes versus 74–168
-for full ones (measured 2026-10-15…22). So in phase 0, if the task fits, **offer the fast
+for full ones (measured on real tasks). So in phase 0, if the task fits, **offer the fast
 path yourself** in one line together with the other phase 0 questions — the decision is
 the user's. The user may also ask for it themselves ("do it directly", "no pipeline").
 
