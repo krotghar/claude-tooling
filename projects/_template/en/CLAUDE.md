@@ -24,6 +24,9 @@ missing, the agent reports that rather than making one up.
 <fill in: tracker and code hosting — how to read a ticket and an MR/PR (CLI/API, token from env);
 agents don't open them in a browser>
 
+<fill in: branches — the base branch (what we branch from and merge into), the task prefix in branch
+names (`PROJ-`), how we merge (merge, squash, rebase)>
+
 <fill in: where test-runner reports, linter configs, CI, pre-commit/pre-push hooks live;
 what to run only with permission (long, heavy, or side-effecting commands)>
 
@@ -37,11 +40,12 @@ what to run only with permission (long, heavy, or side-effecting commands)>
   `CLAUDE.md` or `.claude/settings.json`, the harness lives in `CLAUDE.local.md` and
   `.claude/settings.local.json`.
 - Skills:
-  - `orchestrate` — plan → execute → verify with subagents for a task;
+  - `orchestrate` — plan → execute → verify with subagents for a task (Claude may invoke it on its own, work starts after consent);
   - `check` — user-invoked `/check`: `verifier` and `reviewer` in parallel;
   - `diff-review` — inline review of the current diff, report format in `skills/diff-review/report-format.md`;
   - `commit` — user-invoked `/commit`: commit via `scripts/commit.sh` (one-line title, no list; `Co-Authored-By` not allowed — `COAUTHOR=no`);
   - `finish-task` — closing a task in one pass: squash, rebase, push, task document, report, MR/PR link;
+  - `cleanup-branches` — removes local branches and worktrees of closed tasks, only after confirmation;
   - `save-task-context` — task document in the task wiki (Claude may invoke it on its own at the end of a session);
   - `update-wiki` — ingest what was learned into the project wiki (Claude may invoke it on its own at the end of a session);
   - `unit-tests` — test standards; stack-specific libraries are added in the project.

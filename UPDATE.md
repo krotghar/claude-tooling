@@ -127,6 +127,11 @@ The project setups themselves (`$CLAUDE_DATA/projects/<name>/`) are copies of th
 made once, so the update does not change them, by design. Tell the user that. Don't compare
 or merge them with the template unless they ask.
 
+Skills and agents for a specific stack are the exception worth offering: run
+`"$TOOLING/link.sh" --stacks`, and if a connected project matches one, offer to add it. On a yes read
+`TOOLING/home/<lang>/skills/onboard-project/SKILL.md` and follow its branch 1c. Existing files of the
+project are never overwritten without the user's decision.
+
 ## 8. What's new
 
 Read `git log --oneline <old HEAD>..HEAD` (or the recent log after a fresh clone) and

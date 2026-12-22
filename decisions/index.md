@@ -10,6 +10,7 @@
 
 ## Шаблон проекта
 - [[project-template]] — `projects/_template/<язык>`, `memory/_template/<язык>`, `link.sh --init`
+- [[stack-layers]] — слои под стек: `projects/_stacks/<стек>/<язык>`, `$CLAUDE_DATA/stacks/`, `link.sh --stack`
 - [[orchestrate]] — скилл оркестрации: агент `planner` пишет `plan.md` сам, проверка запуском — `device-checker`, завершение — `finish-task`
 
 ## Скиллы машины

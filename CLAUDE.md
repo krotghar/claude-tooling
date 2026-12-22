@@ -24,7 +24,7 @@ owner's name and e-mail are fine (commit authorship, the own address in content)
 - `home/<lang>/CLAUDE.md` → `~/.claude/CLAUDE.md` — global instructions; `home/<lang>/skills/*`
   (`onboard-project`, `tooling-review`, `project-manager`) → `~/.claude/skills/`; `home/scripts/*` (language-neutral:
   status line, hook scripts) → `~/.claude/scripts/`, wired up in `home/settings.json` template.
-- Languages: `home/`, `projects/_template/`, `memory/_template/` have `ru/` and `en/` trees.
+- Languages: `home/`, `projects/_template/`, `projects/_stacks/<stack>/`, `memory/_template/` have `ru/` and `en/` trees.
   RU is the source, EN its translation — change RU, update EN in the same commit with the same
   file set (EN memory has no `feedback_reply_in_russian`). `CLAUDE_TOOLING_LANG` (default `ru`) picks one.
 - `home/settings.json` — neutral template for `~/.claude/settings.json`; not linked, compare
@@ -33,6 +33,11 @@ owner's name and e-mail are fine (commit authorship, the own address in content)
   project gets a **copy** via `link.sh --init`; placeholders `<Project>`, `<DataRoot>`,
   `<ToolingRoot>` are substituted on copy. Scripts that need the data root use
   `${CLAUDE_DATA:-<DataRoot>}`.
+- `projects/_stacks/<stack>/<lang>/` — stack layers: `STACK.md` (signs, contents, what to adapt) and
+  `commands.md` are for the agent and never copied; `skills/`, `agents/`, `scripts/` are copied one by
+  one by `link.sh --stack`. `agents/<name>.extra.md` is appended to the common agent. Internal layers
+  live in `$CLAUDE_DATA/stacks/<stack>/` (same layout, no language folder) and win on the same name.
+  An existing project file is never overwritten without `--replace`.
 - `decisions/` — decision log for the tooling itself (rules in `decisions/CLAUDE.md`). The
   full pre-split history and general decisions are in `$CLAUDE_DATA/decisions/`,
   per-project ones in `$CLAUDE_DATA/projects/<project>/decisions/`.
@@ -53,6 +58,8 @@ Developer Mode; without it junctions, `@`-import files for `CLAUDE*.md`, hardlin
 ./link.sh --home                               # home symlinks
 ./link.sh <project-worktree>                   # symlinks into a specific worktree
 ./link.sh --init <project>                     # new project: copy _template, then link
+./link.sh --stacks                             # list stack layers and their items
+./link.sh [--init] --stack <s> <project> [skills/<n> agents/<n>]  # install a layer, all or listed
 git config core.hooksPath hooks                # once per clone: enable the leak guard
 hooks/pre-commit --all                         # scan the whole tree, not just the index
 ```

@@ -98,3 +98,9 @@ ru и en; `[[project-template]]` не касался.
 Сравнили шаблоны pi и Claude; в шаблон (ru и en) взято: новые `planner`, `device-checker`,
 `finish-task`; в `bug-investigator` — запрет записи через Bash, гейт против лишнего репро,
 трекер не в браузере; отчёт ревью — в папку задачи. Что не взято — [[project-template]] п. 14.
+
+## [2026-12-22] stack-layers | слои под стек, первый — Android
+`projects/_stacks/<стек>/<язык>/` и `$CLAUDE_DATA/stacks/`, `link.sh --stack/--stacks/--replace`, шаг со
+стеком в `onboard-project`. Пересмотрены [[project-template]] п. 2 и [[installer]] п. 4. Заодно по той же
+постановке: `orchestrate` вызывает и модель ([[orchestrate]] п. 3), «скоуп = постановка» у всех ролей и
+`cleanup-branches` ([[project-template]] п. 16–17), декомпозиция из `architect` — в [[project-manager]] п. 6.

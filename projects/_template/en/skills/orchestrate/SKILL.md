@@ -1,7 +1,6 @@
 ---
 name: orchestrate
-description: Run a task in orchestrator mode — planning, execution, verification and review are done by subagents; the main chat only gets oriented in the task, hands work between roles and brings the user decisions that aren't covered by the requirements.
-disable-model-invocation: true
+description: Run a task in orchestrator mode — planning, execution, verification and review are done by subagents; the main chat only gets oriented in the task, hands work between roles and brings the user decisions that aren't covered by the requirements. Invoke when the user hands over a task to work on — a ticket, a bug, a follow-up change, new functionality. Don't invoke for questions about the code, discussion, review, a commit or a one- or two-line edit; never invoke from a subagent.
 argument-hint: "<task number and/or description> [requirements and recommendations for the work]"
 ---
 
@@ -14,6 +13,23 @@ $ARGUMENTS
 The main chat here is the **orchestrator**: it understands the task, hands out work to
 subagents, reads their results and brings the user questions the requirements don't answer.
 It doesn't write code itself and doesn't run builds/tests itself — except on the fast path.
+
+## Who invoked the skill
+
+**The user** — their message starts with `/orchestrate` (so does the brief of a child session from
+`project-manager`). That is consent to the work; skip the rest of this section.
+
+**The model on its own.** Then:
+
+1. Say in the first line of the reply that you are running the task through `orchestrate`.
+2. The arguments may be empty — take the task and the requirements from the user's message.
+3. Do only phase 0, and only its reading part: the task document, the wiki, the requirements. The branch,
+   files and subagents come after consent.
+4. Offer the fast or the full path, your choice first and with a reason, together with the phase 0
+   questions. **Wait for the answer.** Agreed — create the branch and go on. Declined — work without
+   this skill.
+
+If you are a subagent, this skill isn't for you: do what you were assigned and return the result.
 
 ## Fast path
 
@@ -115,7 +131,8 @@ investigation, plan, review, `verifier`) don't need a commit.
 ## Phase 0. Orientation (yourself)
 
 0. The task branch — per the "Branch per task" rule in the project's CLAUDE.md, before any
-   edits and WIP commits. No such rule — ask what to branch from and how to name it.
+   edits and WIP commits. No such rule — ask what to branch from and how to name it. If the
+   model invoked the skill, the branch comes only after the user agrees.
 1. Task number → `tasks/<number>/<number>.md` (and related ones), if present.
 2. `wiki/index.md` → the relevant pages.
 3. Requirements: the ticket / the user's text; separate the requirements from the
@@ -175,8 +192,8 @@ and these requirements:
 - Check against the source of truth (the design via Figma MCP, if connected, real JSON/data model, a
   reference implementation in the code), don't plan from memory. State in the plan **what
   exactly was checked** (file, node, class).
-- Scope — exactly the requirements; anything "while we're at it" goes into the "Out of
-  scope" section, not into the steps.
+- Scope — exactly the requirements; anything "while we're at it" or noticed nearby is a line in
+  the "Out of scope" section, not a step.
 - For a bug: rely on `investigation.md`, don't repeat the investigation — only verify what
   the fix is built on. Put the failing test from the report into the steps, and
   verification by launching after the fix into "Verification".
@@ -236,12 +253,16 @@ The executor's prompt — the path to `plan.md` and the contract below verbatim:
 > Not allowed: `git commit`, `git checkout`/`restore`/`reset`/`clean`/`stash` in any form,
 > lint, a full project build, edits outside the plan.
 >
+> **Scope = the plan.** Nothing "while we're at it": no refactoring, no renames, no fixing the code
+> next door. A problem noticed nearby is a line in the report, not an edit.
+>
 > Write everything that deviated from the plan (and why) into the "Execution log" as you go.
 >
 > Return:
 > - Status: DONE | BLOCKED
 > - Changed files
 > - Deviations from the plan
+> - Things noticed out of scope, one line each
 > - For BLOCKED: question → options → your recommendation
 > - Compile check result (the error verbatim, if it failed)
 
@@ -268,7 +289,9 @@ is not proof.
    intent and the user's requirements, not just style).
 
 Summarize for the user: the status of the checks, review findings by severity.
-**Don't send findings for implementation without the user's decision**, even obvious ones.
+**Don't send findings for implementation without the user's decision**, even obvious ones. Things
+noticed out of scope (by the executor and the reviewer) go in a separate list: they are candidates for
+new tasks, not for this one.
 
 **Behaviour check** — if the plan requires a check by launching the app/CLI (the
 "Verification" section), after a green `verifier`: the `device-checker` agent. You prepare the

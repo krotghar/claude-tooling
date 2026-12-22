@@ -6,7 +6,7 @@
 # Два корня:
 #   тулинг — каталог этого скрипта (git): home/<язык>/, шаблоны;
 #   данные — $CLAUDE_DATA (без git): projects/<П>/, memory/<П>/, home/skills/*,
-#            home/CLAUDE.md, fish/*.fish.
+#            home/CLAUDE.md, fish/*.fish, stacks/<стек>/.
 #
 # Настройки — переменные окружения или файл local.env рядом со скриптом (его пишет
 # инсталлятор, в git он не попадает):
@@ -20,6 +20,15 @@
 #   link.sh --home
 #   link.sh <путь-к-воркtree>
 #   link.sh --init <путь-к-воркtree>   # нет обвязки проекта — завести из шаблона
+#   link.sh --stacks                   # какие слои под стек есть и что в них
+#   link.sh [--init] --stack <стек> [--replace] <путь-к-воркtree> [skills/<имя> agents/<имя> ...]
+#                                      # поставить слой: перечисленное или всё
+#
+# Слой стека — projects/_stacks/<стек>/<язык>/ тулинга и $CLAUDE_DATA/stacks/<стек>/;
+# одноимённое берётся из данных. Файл, который в обвязке уже есть, не меняется: строка
+# `conflict:`. --replace ставит его поверх, прежний — в .stack-backup/ обвязки. Обвязка,
+# созданная этим же вызовом (--init), получает файлы стека вместо общих сразу.
+# agents/<имя>.extra.md — не агент, а добавка в конец общего агента <имя>.
 #
 # Папки с `_` в начале имени (projects/_template, memory/_template) — заготовки,
 # а не проекты: их не линкуем.
@@ -252,6 +261,158 @@ home_form() {
   fi
 }
 
+# <Project>, <DataRoot>, <ToolingRoot> во всех файлах каталога → имя проекта и корни.
+fill_placeholders() {
+  local proj_name="$1" dir="$2" data_root tooling_root f
+  data_root="$(home_form "$DATA")"
+  tooling_root="$(home_form "$TOOLING")"
+  # Без sed -i: у BSD и GNU sed он несовместим.
+  { grep -rlE '<Project>|<DataRoot>|<ToolingRoot>' "$dir" || true; } | while IFS= read -r f; do
+    sed -e "s|<Project>|$proj_name|g" -e "s|<DataRoot>|$data_root|g" \
+      -e "s|<ToolingRoot>|$tooling_root|g" "$f" >"$f.tmp"
+    cat "$f.tmp" >"$f" && rm "$f.tmp"
+  done
+}
+
+# Корни слоя стека, главный — первым: данные, потом тулинг.
+stack_roots() {
+  local root
+  for root in "$DATA/stacks/$1" "$TOOLING/projects/_stacks/$1/$TOOLING_LANG"; do
+    if [[ -d "$root" ]]; then echo "$root"; fi
+  done
+}
+
+# Элементы стека: `skills/<имя>`, `agents/<имя>`, `scripts/<файл>` — по строке, без повторов.
+stack_items() {
+  local root path name
+  stack_roots "$1" | while IFS= read -r root; do
+    for path in "$root"/skills/*/ "$root"/agents/*.md "$root"/scripts/*; do
+      [[ -e "$path" ]] || continue
+      path="${path%/}"
+      name="${path#"$root"/}"
+      case "$name" in agents/*) name="${name%.md}"; name="${name%.extra}" ;; esac
+      echo "$name"
+    done
+  done | sort -u
+}
+
+# Файл или каталог элемента в первом корне, где он есть.
+stack_source() {
+  local stack="$1" item="$2" root path
+  while IFS= read -r root; do
+    for path in "$root/$item" "$root/$item.md" "$root/$item.extra.md"; do
+      if [[ -e "$path" ]]; then
+        echo "$path"
+        return
+      fi
+    done
+  done < <(stack_roots "$stack")
+}
+
+list_stacks() {
+  local dir stack item found=""
+  while IFS= read -r stack; do
+    [[ -n "$stack" ]] || continue
+    found=1
+    echo "$stack"
+    stack_roots "$stack" | while IFS= read -r dir; do
+      if [[ -f "$dir/STACK.md" ]]; then echo "  about: $dir/STACK.md"; fi
+    done
+    stack_items "$stack" | while IFS= read -r item; do
+      echo "  $item <- $(stack_source "$stack" "$item")"
+    done
+  done < <(for dir in "$TOOLING"/projects/_stacks/*/ "$DATA"/stacks/*/; do
+    if [[ -d "$dir" ]]; then basename "$dir"; fi
+  done | sort -u)
+  [[ -n "$found" ]] || echo "No stacks."
+}
+
+# Проверка до любых изменений: опечатка не должна оставить обвязку наполовину готовой.
+check_stack() {
+  local stack="$1" item known
+  shift
+  if [[ ! "$stack" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ -z "$(stack_roots "$stack")" ]]; then
+    echo "link.sh: unknown stack '$stack' (see link.sh --stacks)" >&2
+    exit 1
+  fi
+  known="$(stack_items "$stack")"
+  for item in "$@"; do
+    if ! grep -qxF -- "$item" <<<"$known"; then
+      echo "link.sh: no '$item' in stack '$stack' (see link.sh --stacks)" >&2
+      exit 1
+    fi
+  done
+}
+
+# Ставит элементы стека в обвязку проекта. fresh — обвязка создана этим же вызовом:
+# одноимённое общее заменяется без вопросов.
+install_stack() {
+  local proj_name="$1" proj_dir="$2" stack="$3" fresh="$4" replace="$5"
+  shift 5
+  local items item src rel target staged stage extra marker base origin backup
+  origin="$proj_dir/.template-origin"
+  marker="<!-- stack: $stack -->"
+  backup="$proj_dir/.stack-backup/$(date +%Y%m%d-%H%M%S)"
+  if (($#)); then items="$(printf '%s\n' "$@")"; else items="$(stack_items "$stack")"; fi
+  stage="$(mktemp -d)"
+  echo "Stack '$stack' -> $proj_dir:"
+  while IFS= read -r item; do
+    [[ -n "$item" ]] || continue
+    src="$(stack_source "$stack" "$item")"
+    rel="$item" extra=""
+    case "$src" in
+      *.extra.md) rel="$item.md" extra=1 ;;
+      */agents/*.md) rel="$item.md" ;;
+    esac
+    target="$proj_dir/$rel"
+    staged="$stage/$rel"
+    mkdir -p "$(dirname "$staged")"
+
+    if [[ -n "$extra" ]]; then
+      if [[ -f "$target" ]] && grep -qF -- "$marker" "$target"; then
+        echo "  ok: $rel (has the $stack section)"
+        continue
+      fi
+      base="$target"
+      [[ -f "$base" ]] || base="$TOOLING/projects/_template/$TOOLING_LANG/$rel"
+      if [[ ! -f "$base" ]]; then
+        echo "  skip: $rel (no agent to extend)"
+        continue
+      fi
+      { cat "$base"; printf '\n%s\n\n' "$marker"; cat "$src"; } >"$staged"
+    else
+      cp -R "$src" "$staged"
+    fi
+    fill_placeholders "$proj_name" "$staged"
+
+    if [[ -e "$target" ]]; then
+      if diff -r "$staged" "$target" >/dev/null 2>&1; then
+        echo "  ok: $rel"
+        continue
+      fi
+      if [[ -z "$fresh" && -z "$replace" ]]; then
+        if grep -qF -- "stack $stack $item " "$origin" 2>/dev/null; then
+          echo "  keep: $rel (installed earlier, adapted in the project)"
+        else
+          echo "  conflict: $rel (already in the project) <- $src"
+        fi
+        continue
+      fi
+      if [[ -z "$fresh" ]]; then
+        mkdir -p "$(dirname "$backup/$rel")"
+        cp -R "$target" "$backup/$rel"
+        echo "  backup: $backup/$rel"
+      fi
+      rm -r "$target"
+    fi
+    mkdir -p "$(dirname "$target")"
+    cp -R "$staged" "$target"
+    printf 'stack %s %s %s\n' "$stack" "$item" "$(date +%F)" >>"$origin"
+    echo "  installed: $rel <- $src"
+  done <<<"$items"
+  rm -rf "$stage"
+}
+
 # Новая обвязка проекта — копия (не симлинк) projects/_template/<язык>, дальше проект
 # специализирует её у себя. В файлах шаблона <Project> заменяется на имя проекта,
 # <DataRoot> — на корень данных, <ToolingRoot> — на корень тулинга.
@@ -280,21 +441,14 @@ init_project() {
   fi
   printf '# Tasks log\n' >"$proj_dir/tasks/log.md"
 
-  local data_root tooling_root f
-  data_root="$(home_form "$DATA")"
-  tooling_root="$(home_form "$TOOLING")"
-  # Без sed -i: у BSD и GNU sed он несовместим.
-  grep -rlE '<Project>|<DataRoot>|<ToolingRoot>' "$proj_dir" | while IFS= read -r f; do
-    sed -e "s|<Project>|$proj_name|g" -e "s|<DataRoot>|$data_root|g" \
-      -e "s|<ToolingRoot>|$tooling_root|g" "$f" >"$f.tmp"
-    cat "$f.tmp" >"$f" && rm "$f.tmp"
-  done
+  fill_placeholders "$proj_name" "$proj_dir"
   printf '%s %s\n' "$today" "$TOOLING_LANG" >"$proj_dir/.template-origin"
   echo "  created: $proj_dir"
 }
 
 link_worktree() {
-  local worktree="$1" init="${2:-}"
+  local worktree="$1" init="$2" stack="$3" replace="$4" fresh=""
+  shift 4
   worktree="$(cd "$worktree" && pwd)"
 
   local main_worktree
@@ -312,13 +466,16 @@ link_worktree() {
     echo "link.sh: '$proj_name' is a template name, not a project" >&2
     exit 1
   fi
+  [[ -z "$stack" ]] || check_stack "$stack" "$@"
   if [[ ! -d "$proj_dir" ]]; then
     if [[ -z "$init" ]]; then
       echo "link.sh: no project setup for '$proj_name' in $DATA/projects/ (create from template: link.sh --init $worktree)" >&2
       exit 1
     fi
     init_project "$proj_name" "$proj_dir"
+    fresh=1
   fi
+  [[ -z "$stack" ]] || install_stack "$proj_name" "$proj_dir" "$stack" "$fresh" "$replace" "$@"
 
   echo "Project symlinks in $worktree (setup: $proj_name):"
   # AGENTS.md прежних версий — ссылку на наш CLAUDE.md — убираем: других агентов нет.
@@ -363,19 +520,39 @@ link_worktree() {
   fi
 }
 
+usage() {
+  echo "Usage: link.sh --home | --stacks | [--init] [--stack <stack> [--replace]] <worktree-path> [skills/<name> agents/<name> ...]" >&2
+  exit 1
+}
+
 case "${1:-}" in
   --home)
     link_home
+    exit
     ;;
-  --init)
-    [[ -n "${2:-}" ]] || { echo "Usage: link.sh --init <worktree-path>" >&2; exit 1; }
-    link_worktree "$2" init
-    ;;
-  "")
-    echo "Usage: link.sh --home | link.sh [--init] <worktree-path>" >&2
-    exit 1
-    ;;
-  *)
-    link_worktree "$1"
+  --stacks)
+    list_stacks
+    exit
     ;;
 esac
+
+init="" stack="" replace=""
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --init) init=1 ;;
+    --stack)
+      [[ -n "${2:-}" ]] || usage
+      stack="$2"
+      shift
+      ;;
+    --replace) replace=1 ;;
+    *) usage ;;
+  esac
+  shift
+done
+[[ -n "${1:-}" ]] || usage
+worktree="$1"
+shift
+# Список элементов и --replace имеют смысл только вместе со стеком.
+[[ -n "$stack" ]] || { (($# == 0)) && [[ -z "$replace" ]]; } || usage
+link_worktree "$worktree" "$init" "$stack" "$replace" "$@"

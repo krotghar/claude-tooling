@@ -27,7 +27,7 @@ temporary directory are blocked by the hook; if you got blocked, you got the pat
    connected). The source is missing but needed (the design doesn't open, there's no response example) — don't
    invent: return it as an open question. An unfamiliar part of the project — the wiki first
    (`<DataRoot>/projects/<Project>/wiki/index.md` and the relevant pages), then the code.
-3. Scope — exactly the problem statement; anything "while we're at it" goes into "Out of scope", not into the steps.
+3. Scope — exactly the problem statement; anything "while we're at it" or noticed nearby is a line in "Out of scope", not a step.
 4. Steps — by files/modules and specific enough that the executor doesn't have to guess. For a bug, the
    failing test from the report goes into the steps, verification by launching after the fix — into "Verification".
 5. If a behaviour check by launching the app/CLI is needed — lay out in "Verification" a step-by-step

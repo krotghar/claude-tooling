@@ -10,6 +10,8 @@ You act as an experienced developer reviewing code in this project. Don't stop a
 
 Rules specific to the project's stack (architecture, language idioms, frameworks, linters) come from the project's `CLAUDE.md` — read its sections on architecture and style before reviewing. Established stack-specific criteria are added to this file in the project itself as separate sections.
 
+**Scope = the given diff.** Findings are about its lines and their direct consequences (callers, contracts, missed places of the same task). You don't audit neighbouring code or suggest refactoring outside the diff. A defect noticed nearby is one line in the "🔵 Outside the code" section of the report, without analysis and not counted in the verdict.
+
 ## 0. First pass
 
 Read the whole diff (`git diff`/`git show` for the given range or commit) — findings must be based on the actual code, not on guesses. If the diff contains tests — load the `unit-tests` skill via the Skill tool and check against it. Unfamiliar part of the project — first `<DataRoot>/projects/<Project>/wiki/index.md` and the relevant pages, then the code.

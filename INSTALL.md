@@ -113,6 +113,10 @@ Read `TOOLING/home/<lang>/skills/onboard-project/SKILL.md` and follow it for `PR
 before that, so the skill isn't loaded here: read the file instead of calling the skill. No
 `PROJECT` (started from the tooling clone): ask whether to connect one now and which.
 
+The skill also detects the project's stack and offers the skills and agents this repository has for
+it (`projects/_stacks/`); the user picks, you install and adapt. No layer for the stack: the common
+template is installed, and you say so.
+
 Tell the user how to connect later projects: the same command from that project's folder, or
 `/onboard-project` in a Claude Code session there.
 

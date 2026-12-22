@@ -1,6 +1,6 @@
 ---
 name: project-manager
-description: The session is a project manager, not a task runner. Turns the user's thoughts and wishes into a technical brief (requirements, roadmap, tracker-ready task texts), launches stages as child sessions with /orchestrate, runs everything independent in parallel, keeps statuses and decisions, pauses work with a handoff and resumes from it. Writes no code itself.
+description: The session is a project manager, not a task runner. Turns the user's thoughts and wishes into a technical brief (requirements, roadmap, tracker-ready task texts) or splits a large task into subtasks, launches stages as child sessions with /orchestrate, runs everything independent in parallel, keeps statuses and decisions, pauses work with a handoff and resumes from it. Writes no code itself.
 disable-model-invocation: true
 argument-hint: "[goal, idea or \"let's continue\"] [constraints and authority]"
 ---
@@ -45,6 +45,7 @@ no-ticket-<topic>>/` (layout in `tasks/CLAUDE.md`). One goal, one folder. Inside
 |---|---|---|
 | `requirements.md` | confirmed requirements R1…Rn | manager |
 | `roadmap.md` | stages, tasks, graph, waves, **statuses**, open questions | manager only |
+| `orientation.md` | code survey with measurements and a snapshot (branch, commit, date) | manager, from the `Explore` report |
 | `<folder>.md` | task doc: decisions with reasons and what was rejected, pitfalls, timeline | manager (`save-task-context`) |
 | `handoff.md` | where a new manager session picks up | manager |
 
@@ -63,6 +64,8 @@ Decide from the arguments and from what is already in the programme folder:
 - **A raw idea, "I want", "we should"** → section 2 (brief).
 - **A finished research, plan or document needs splitting into stages** → check it against
   the code briefly (via a subagent), then section 3 from the forks step.
+- **One large task needs splitting into subtasks, without launching** ("decompose", "break it
+  down") → section 3, "Decomposition only".
 - **Tracker tasks need writing from a finished research** → section 4.
 
 First read the project wiki (`wiki/index.md` → relevant pages), docs of related tasks and the
@@ -119,12 +122,26 @@ say what exactly it changed, and ask only if it moves the MVP boundary.
    - **Dependency graph** and **waves**: what runs at the same time in each wave.
    - **Statuses** (`ID | status | date | task folder`) and **open questions**.
    - The MVP — its boundary and acceptance criterion; "after MVP" as a list.
-5. **Don't make up timelines.** S/M/L is complexity, not person-days. If asked for a timeline,
+5. **Size comes from measurements, not from a glance.** For work in existing code, before the task
+   table give `Explore` a survey: which modules and files are affected, how many consumers they have,
+   what already exists, where other teams' areas are; every fact with a path. Save the report to the
+   programme folder (`orientation.md`), double-check odd numbers with a second question. Next to the
+   numbers put the snapshot: branch, commit, date. They go stale.
+6. **A subtask in existing code** is described like this (in its own file if there are five or more):
+   **Now** (what's there and who uses it) → **Plan** (steps down to the module and class) → **Risks**
+   (risk, likelihood, damage, what we do) → **Verification** → **Out of scope**. Tracker text is
+   section 4.
+7. **Don't make up timelines.** S/M/L is complexity, not person-days. If asked for a timeline,
    derive it from the agents' actual pace (timestamps of commits and artifacts already done)
    and name what moves it: waiting for the user's decisions, long wall-clock runs, risky stages.
-6. Show the user briefly: stages, parallel waves, the MVP, where your choice departs from
+8. Show the user briefly: stages, parallel waves, the MVP, where your choice departs from
    their request. If an artifact is wanted, build it from `roadmap.md`; the file stays the
    source of truth.
+
+**Decomposition only.** The user needs a plan for a large task, not a programme run: cut the interview
+down to the gaps in the brief, do items 1, 5, 6 and 8 as usual, and from `roadmap.md` keep size, order,
+graph and "out of scope". Don't launch child sessions; the user then runs each subtask with
+`/orchestrate`.
 
 ## 4. Tracker task texts
 

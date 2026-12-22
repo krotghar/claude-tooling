@@ -22,6 +22,7 @@
 !/home/scripts/
 /projects/*
 !/projects/_template/
+!/projects/_stacks/
 /memory/*
 !/memory/_template/
 
